@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: ${SPRING_APPLICATION_NAME}
+    
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+  flyway:
+    enabled: ${FLYWAY_ENABLED}
+    baseline-on-migrate: ${FLYWAY_BASELINE_ON_MIGRATE}
+
+  cloud:
+      gateway:
+        server:
+          webmvc:
+            routes:
+              - id: gym-service
+                uri: lb://${GYM_SERVICE_ID}
+                predicates:
+                  - Path=${GYM_ROUTE_PATH},${GYM_ROUTE_PATH}/**
+                filters:
+                  - RemoveRequestHeader=X-Logged-In-User
+                  - StripPrefix=${GYM_ROUTE_STRIP_PREFIX}
+
+server:
+  error:
+    include-message: on-param
+  port: ${SERVER_PORT}
+
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_DEFAULT_ZONE}
+    register-with-eureka: ${EUREKA_REGISTER_WITH_EUREKA}
+    fetch-registry: ${EUREKA_FETCH_REGISTRY}
+
+jwt:
+  secret: ${JWT_SECRET}
+  expiration-ms: ${JWT_EXPIRATION_MS}
